@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etherfall Depths</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="boot-screen" class="screen">
+  <h1 class="title">ETHERFALL <span>DEPTHS</span></h1>
+  <p class="subtitle">무한히 깊어지는 지하 미궁, 영원히 이어지는 모험</p>
+  <button id="btn-start" class="btn btn-primary">모험 시작</button>
+  <button id="btn-continue" class="btn" style="display:none;">이어하기</button>
+  <button id="btn-wipe" class="btn btn-danger" style="display:none;">저장 데이터 삭제</button>
+  <p class="hint">이동: WASD / 방향키 · 공격: 이동 방향으로 부딪히기 · 스킬: 1-4 · 인벤토리: I · 캐릭터: C · 계단: 위에서 Enter · 일시정지: ESC</p>
+</div>
+
+<div id="town-screen" class="screen" style="display:none;">
+  <h2>은신처 (Haven)</h2>
+  <div class="town-stats">
+    <div>에테르 정수: <span id="town-essence">0</span></div>
+    <div>최고 도달 층: <span id="town-best-floor">0</span></div>
+    <div>총 처치 수: <span id="town-kills">0</span></div>
+  </div>
+
+  <div class="town-panels">
+    <div class="panel">
+      <h3>직업 선택</h3>
+      <div id="class-select" class="class-list"></div>
+    </div>
+    <div class="panel">
+      <h3>영구 강화</h3>
+      <div id="upgrade-list" class="upgrade-list"></div>
+    </div>
+  </div>
+
+  <button id="btn-descend" class="btn btn-primary">지하로 내려가기</button>
+</div>
+
+<div id="game-screen" class="screen" style="display:none;">
+  <div id="hud-top">
+    <div id="hud-left">
+      <div class="bar hp-bar"><div id="hp-fill" class="bar-fill"></div><span id="hp-text" class="bar-text"></span></div>
+      <div class="bar mp-bar"><div id="mp-fill" class="bar-fill"></div><span id="mp-text" class="bar-text"></span></div>
+      <div class="bar xp-bar"><div id="xp-fill" class="bar-fill"></div><span id="xp-text" class="bar-text"></span></div>
+    </div>
+    <div id="hud-mid">
+      <div id="floor-label">지하 1층</div>
+      <div id="level-label">Lv.1</div>
+    </div>
+    <div id="hud-right">
+      <div>💰 <span id="gold-label">0</span></div>
+      <div>💎 <span id="essence-label">0</span></div>
+    </div>
+  </div>
+
+  <canvas id="game-canvas" width="960" height="640"></canvas>
+  <canvas id="minimap-canvas" width="150" height="150"></canvas>
+
+  <div id="skill-bar"></div>
+  <div id="message-log"></div>
+
+  <div id="inventory-panel" class="overlay-panel" style="display:none;">
+    <h3>인벤토리 <span class="close-hint">[I]로 닫기</span></h3>
+    <div id="equip-slots"></div>
+    <div id="inventory-grid"></div>
+  </div>
+
+  <div id="character-panel" class="overlay-panel" style="display:none;">
+    <h3>캐릭터 정보 <span class="close-hint">[C]로 닫기</span></h3>
+    <div id="character-stats"></div>
+  </div>
+
+  <div id="pause-panel" class="overlay-panel" style="display:none;">
+    <h3>일시정지</h3>
+    <button id="btn-resume" class="btn">계속하기</button>
+    <button id="btn-save-quit" class="btn btn-danger">저장하고 나가기</button>
+  </div>
+</div>
+
+<div id="death-screen" class="screen" style="display:none;">
+  <h2 id="death-title">쓰러졌습니다...</h2>
+  <div id="death-summary"></div>
+  <button id="btn-death-continue" class="btn btn-primary">은신처로 귀환</button>
+</div>
+
+<div id="victory-screen" class="screen" style="display:none;">
+  <h2>미궁의 심장을 파괴했다!</h2>
+  <div id="victory-summary"></div>
+  <button id="btn-victory-continue" class="btn btn-primary">은신처로 귀환 (New Game+)</button>
+</div>
+
+<script src="js/rng.js"></script>
+<script src="js/data.js"></script>
+<script src="js/dungeon.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/inventory.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/town.js"></script>
+<script src="js/save.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
