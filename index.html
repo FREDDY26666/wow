@@ -1,0 +1,799 @@
+<title>코드로 그린 그림</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo:wght@700;900&family=IBM+Plex+Mono:wght@400;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+
+<style>
+  :root {
+    --paper:    #EDEFF1;
+    --surface:  #E2E7EA;
+    --ink:      #14181B;
+    --ink-soft: #4C555B;
+    --rule:     #C6CED3;
+    --accent:   #0E7285;
+    --pen-a:    #0E7285;
+    --pen-b:    #B33463;
+    --pen-c:    #A8711A;
+    --pen-d:    #2C5C3B;
+
+    --f-display: "Chivo", "Helvetica Neue", Arial, sans-serif;
+    --f-body:    "Newsreader", Georgia, "Times New Roman", serif;
+    --f-mono:    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:    #0F1214;
+      --surface:  #171C1F;
+      --ink:      #E8ECEE;
+      --ink-soft: #98A3A9;
+      --rule:     #2A3237;
+      --accent:   #45C2D6;
+      --pen-a:    #45C2D6;
+      --pen-b:    #F0729D;
+      --pen-c:    #E0AC4E;
+      --pen-d:    #6FC38A;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper:    #0F1214;
+    --surface:  #171C1F;
+    --ink:      #E8ECEE;
+    --ink-soft: #98A3A9;
+    --rule:     #2A3237;
+    --accent:   #45C2D6;
+    --pen-a:    #45C2D6;
+    --pen-b:    #F0729D;
+    --pen-c:    #E0AC4E;
+    --pen-d:    #6FC38A;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 17px;
+    line-height: 1.68;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 56px 24px 88px;
+    display: flex;
+    flex-direction: column;
+    gap: 72px;
+  }
+
+  .eyebrow {
+    font-family: var(--f-mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0;
+  }
+
+  h1 {
+    font-family: var(--f-display);
+    font-weight: 900;
+    font-size: clamp(34px, 6vw, 60px);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    margin: 14px 0 0;
+  }
+
+  h2 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: clamp(22px, 3vw, 28px);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  h3 {
+    font-family: var(--f-display);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  p { margin: 0; max-width: 62ch; }
+  .muted { color: var(--ink-soft); }
+
+  .lede { font-size: 19px; margin-top: 20px; }
+
+  header .head-inner { border-bottom: 1px solid var(--rule); padding-bottom: 34px; }
+
+  /* ---- plates ---------------------------------------------------------- */
+
+  .plate {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .plate.wide { grid-template-columns: minmax(0, 1fr); }
+
+  @media (max-width: 760px) {
+    .plate { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .specimen {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .specimen canvas,
+  .specimen svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: transparent;
+  }
+
+  .specimen-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .notes { display: flex; flex-direction: column; gap: 14px; }
+
+  .tag {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    border-left: 2px solid var(--accent);
+    padding-left: 9px;
+  }
+
+  pre {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: var(--f-mono);
+    font-size: 12.5px;
+    line-height: 1.72;
+    color: var(--ink);
+  }
+
+  code { font-family: var(--f-mono); }
+  .cm { color: var(--ink-soft); }
+  .fn { color: var(--accent); }
+
+  /* ---- controls -------------------------------------------------------- */
+
+  button {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--paper);
+    background: var(--ink);
+    border: 1px solid var(--ink);
+    padding: 7px 13px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  button:hover { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .sliders { display: flex; flex-wrap: wrap; gap: 16px; }
+
+  .sliders label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  input[type="range"] { accent-color: var(--accent); width: 108px; }
+  input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .val { font-variant-numeric: tabular-nums; color: var(--ink); }
+
+  /* ---- sections -------------------------------------------------------- */
+
+  section { display: flex; flex-direction: column; gap: 30px; }
+  .section-head { display: flex; flex-direction: column; gap: 10px; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+  }
+
+  .card {
+    border-top: 2px solid var(--rule);
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card.strong { border-top-color: var(--accent); }
+
+  ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; }
+  li::marker { color: var(--accent); }
+
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+  }
+
+  .tool {
+    background: var(--paper);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .tool .name { font-family: var(--f-mono); font-size: 13px; font-weight: 600; }
+  .tool .desc { font-size: 15px; color: var(--ink-soft); line-height: 1.5; }
+
+  footer {
+    border-top: 1px solid var(--rule);
+    padding-top: 24px;
+    font-family: var(--f-mono);
+    font-size: 12px;
+    line-height: 1.9;
+    color: var(--ink-soft);
+    letter-spacing: 0.02em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header>
+    <div class="head-inner">
+      <p class="eyebrow">질문 · 코딩으로 그림 구현 가능하냐</p>
+      <h1>가능합니다. 이 페이지의 그림은 전부 코드가 그렸습니다.</h1>
+      <p class="lede muted">
+        이미지 파일은 한 장도 쓰지 않았습니다. 아래 도형들은 모두 브라우저가 좌표를 계산해서
+        선을 긋고 픽셀을 칠한 결과입니다. 방식은 크게 네 가지이고, 각각 잘하는 그림이 다릅니다.
+      </p>
+    </div>
+  </header>
+
+  <section class="plate wide">
+    <div class="specimen">
+      <canvas id="plotter" aria-label="펜 플로터가 장미 곡선과 스피로그래프를 그리는 애니메이션"></canvas>
+      <div class="specimen-foot">
+        <span>펜 4자루 · 폴리라인 약 2,900점</span>
+        <button id="replot" type="button">다시 그리기</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">방법 1</p>
+      <h2>좌표를 직접 쓴다 — SVG</h2>
+      <p class="muted">
+        선과 원의 위치를 사람이 그대로 적는 방식입니다. 도형 하나하나가 태그로 남아 있어서
+        나중에 색만 바꾸거나 일부만 움직이기 쉽고, 아무리 확대해도 깨지지 않습니다.
+        아이콘, 로고, 지도, 다이어그램이 여기에 해당합니다.
+      </p>
+    </div>
+    <div class="plate">
+      <div class="specimen">
+        <svg viewBox="0 0 320 200" role="img" aria-label="달과 능선이 있는 기하학적 풍경">
+          <rect x="0.5" y="0.5" width="319" height="199" fill="none" stroke="var(--rule)"/>
+          <circle cx="232" cy="58" r="26" fill="none" stroke="var(--pen-c)" stroke-width="1.6"/>
+          <circle cx="222" cy="52" r="26" fill="var(--surface)" stroke="none"/>
+          <path d="M0 152 L74 96 L118 128 L166 78 L232 138 L280 108 L320 136"
+                fill="none" stroke="var(--pen-a)" stroke-width="2"/>
+          <path d="M0 176 L58 138 L126 172 L188 132 L254 170 L320 142"
+                fill="none" stroke="var(--pen-d)" stroke-width="2"/>
+          <g stroke="var(--pen-b)" stroke-width="1.2">
+            <line x1="24" y1="188" x2="296" y2="188"/>
+            <line x1="24" y1="184" x2="24" y2="192"/>
+            <line x1="296" y1="184" x2="296" y2="192"/>
+          </g>
+        </svg>
+        <div class="specimen-foot"><span>svg · 도형 8개</span><span>해상도 무제한</span></div>
+      </div>
+      <div class="notes">
+        <p class="tag">그림을 만든 코드</p>
+        <pre><code>&lt;circle cx="232" cy="58" r="26"
+        stroke="var(--pen-c)"/&gt;
+
+&lt;path d="M0 152 L74 96 L118 128
+         L166 78 L232 138"
+      stroke="var(--pen-a)"/&gt;
+
+<span class="cm">&lt;!-- M = 붓 내려놓기, L = 선 긋기 --&gt;</span></code></pre>
+        <p class="muted">달의 초승달 모양은 같은 크기의 원 두 개를 겹쳐서 만들었습니다. 빼기 연산 없이, 하나를 배경색으로 덮는 방식입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">방법 2</p>
+      <h2>규칙을 반복시킨다 — Canvas + 재귀</h2>
+      <p class="muted">
+        "선을 하나 긋고, 끝에서 두 갈래로 갈라져 조금 짧고 얇게 같은 일을 반복하라."
+        이 열 줄짜리 규칙만으로 나무 한 그루가 나옵니다. 사람이 가지 1,000개의 좌표를
+        일일이 적을 수는 없지만, 코드는 그 반복을 대신해 줍니다.
+      </p>
+    </div>
+    <div class="plate">
+      <div class="specimen">
+        <canvas id="tree" aria-label="재귀로 그린 나뭇가지 구조"></canvas>
+        <div class="specimen-foot">
+          <span id="tree-count">가지 —개 · 깊이 11단계</span>
+          <button id="regrow" type="button">다시 자라기</button>
+        </div>
+      </div>
+      <div class="notes">
+        <p class="tag">그림을 만든 코드</p>
+        <pre><code><span class="fn">function</span> branch(x, y, len, ang, w) {
+  <span class="cm">// 너무 짧아지면 멈춘다</span>
+  <span class="fn">if</span> (len &lt; 4) <span class="fn">return</span>;
+
+  <span class="cm">// 각도 방향으로 선 하나</span>
+  <span class="fn">const</span> nx = x + Math.cos(ang) * len;
+  <span class="fn">const</span> ny = y + Math.sin(ang) * len;
+  line(x, y, nx, ny, w);
+
+  <span class="cm">// 끝점에서 좌우로 다시 자신을 호출</span>
+  branch(nx, ny, len * 0.76, ang - 0.42, w * 0.7);
+  branch(nx, ny, len * 0.76, ang + 0.38, w * 0.7);
+}</code></pre>
+        <p class="muted">각도에 난수를 아주 조금 섞으면 매번 다른 나무가 됩니다. 버튼을 누를 때마다 새로 자랍니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">방법 3</p>
+      <h2>수식을 그대로 그린다 — 매개변수 곡선</h2>
+      <p class="muted">
+        x와 y를 시간 t의 함수로 정의하면, 두 줄짜리 수식이 곧 그림이 됩니다.
+        아래 리사주 곡선은 가로·세로 진동수의 비율만 바꿔도 완전히 다른 무늬가 나옵니다.
+        슬라이더를 직접 움직여 보세요.
+      </p>
+    </div>
+    <div class="plate">
+      <div class="specimen">
+        <canvas id="lissajous" aria-label="리사주 곡선"></canvas>
+        <div class="specimen-foot">
+          <div class="sliders">
+            <label>a <input id="li-a" type="range" min="1" max="9" step="1" value="3"><span class="val" id="li-a-v">3</span></label>
+            <label>b <input id="li-b" type="range" min="1" max="9" step="1" value="4"><span class="val" id="li-b-v">4</span></label>
+          </div>
+          <span>x=sin(at+δ) · y=sin(bt)</span>
+        </div>
+      </div>
+      <div class="notes">
+        <p class="tag">그림을 만든 코드</p>
+        <pre><code><span class="fn">for</span> (<span class="fn">let</span> t = 0; t &lt; TAU; t += 0.002) {
+  <span class="fn">const</span> x = cx + R * Math.sin(a * t + delta);
+  <span class="fn">const</span> y = cy + R * Math.sin(b * t);
+  ctx.lineTo(x, y);
+}
+ctx.stroke();</code></pre>
+        <p class="muted">차트, 그래프, 물리 시뮬레이션의 궤적도 원리는 전부 같습니다. 계산한 좌표를 순서대로 이어 붙일 뿐입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">방법 4</p>
+      <h2>픽셀 하나하나를 계산한다 — 셰이더식 접근</h2>
+      <p class="muted">
+        선을 긋는 대신 화면의 모든 점에 대해 "이 좌표의 색은 무엇인가"를 함수로 답하는 방식입니다.
+        아래 이미지는 3만 개 픽셀 각각에 사인 함수를 몇 번 돌린 결과이고, 도형은 하나도 없습니다.
+        게임 그래픽과 영상 효과가 쓰는 방법이며, 실제로는 GPU가 이 계산을 동시에 처리합니다.
+      </p>
+    </div>
+    <div class="plate">
+      <div class="specimen">
+        <canvas id="field" aria-label="사인 함수로 생성한 간섭 무늬"></canvas>
+        <div class="specimen-foot"><span>픽셀 단위 계산 · 도형 0개</span><span>canvas imagedata</span></div>
+      </div>
+      <div class="notes">
+        <p class="tag">그림을 만든 코드</p>
+        <pre><code><span class="fn">for</span> (<span class="fn">let</span> y = 0; y &lt; h; y++)
+<span class="fn">for</span> (<span class="fn">let</span> x = 0; x &lt; w; x++) {
+  <span class="fn">const</span> v = Math.sin(x * 0.045)
+          + Math.sin(y * 0.055)
+          + Math.sin((x + y) * 0.03)
+          + Math.sin(dist(x, y) * 0.07);
+
+  <span class="cm">// -4 ~ 4 값을 두 색 사이로 매핑</span>
+  setPixel(x, y, mix(penA, penB, v / 8 + 0.5));
+}</code></pre>
+        <p class="muted">이 방식은 연기, 물결, 구름, 대리석 무늬처럼 "선으로 그리기 애매한 것"에 강합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">현실적인 이야기</p>
+      <h2>코드가 잘 그리는 그림, 힘든 그림</h2>
+    </div>
+    <div class="two-col">
+      <div class="card strong">
+        <h3>손으로 짜서 잘 나오는 것</h3>
+        <ul>
+          <li>아이콘, 로고, 다이어그램 — 규칙적인 도형의 조합</li>
+          <li>차트와 데이터 시각화 — 숫자가 곧 좌표</li>
+          <li>패턴·텍스처·제너러티브 아트 — 반복과 난수가 강점</li>
+          <li>애니메이션 — 시간 변수 하나만 넣으면 움직임</li>
+          <li>같은 그림의 1,000가지 변형 — 값만 바꿔서 대량 생산</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>손코딩으로는 비효율적인 것</h3>
+        <ul>
+          <li>사진 같은 인물화·풍경화 — 좌표로 옮길 규칙이 없음</li>
+          <li>자유로운 붓 터치 — 그림판이나 태블릿이 훨씬 빠름</li>
+          <li>복잡한 일러스트 — 보통 디자인 툴로 그린 뒤 SVG로 내보냅니다</li>
+        </ul>
+        <p class="muted">즉 한계는 "코드가 못 그린다"가 아니라 "사람이 그 좌표를 다 적을 수 없다"에 가깝습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <p class="eyebrow">도구 선택</p>
+      <h2>어떤 언어로 시작하든 됩니다</h2>
+    </div>
+    <div class="tools">
+      <div class="tool"><span class="name">HTML Canvas / SVG</span><span class="desc">설치 없이 브라우저에서 바로. 이 페이지가 쓴 방식입니다.</span></div>
+      <div class="tool"><span class="name">p5.js · Processing</span><span class="desc">그림과 애니메이션 전용. 입문용으로 가장 부담이 적습니다.</span></div>
+      <div class="tool"><span class="name">Python turtle · Pillow</span><span class="desc">거북이로 선 긋기, 또는 이미지 파일로 직접 출력.</span></div>
+      <div class="tool"><span class="name">matplotlib · D3.js</span><span class="desc">데이터를 그림으로. 차트가 목적이라면 여기부터.</span></div>
+      <div class="tool"><span class="name">GLSL 셰이더</span><span class="desc">픽셀 단위 계산을 GPU에서. 실시간 그래픽의 표준.</span></div>
+      <div class="tool"><span class="name">SwiftUI · Flutter</span><span class="desc">앱 화면 안에서 도형과 경로를 직접 그릴 때.</span></div>
+    </div>
+  </section>
+
+  <footer>
+    소스 · freddy26666/wow · index.html — 단일 HTML 파일, 외부 이미지 없음<br>
+    다시 그리기 / 다시 자라기 / 슬라이더를 눌러 보면 같은 코드가 매번 다른 결과를 냅니다.
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const TAU = Math.PI * 2;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const root = document.documentElement;
+
+  function pen(name) {
+    return getComputedStyle(root).getPropertyValue(name).trim();
+  }
+
+  function fit(canvas, aspect) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = Math.max(240, canvas.clientWidth);
+    const h = Math.round(w / aspect);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.height = h + "px";
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  const redrawers = [];
+  function register(fn) { redrawers.push(fn); fn(); }
+  function redrawAll() { redrawers.forEach(function (fn) { fn(); }); }
+
+  /* ---- 1. pen plotter ------------------------------------------------- */
+
+  const plotter = document.getElementById("plotter");
+  let plotAnim = null;
+
+  function plotterPaths(w, h) {
+    const cx = w / 2, cy = h / 2;
+    const R = Math.min(w, h) * 0.4;
+    const paths = [];
+
+    const inset = 10;
+    paths.push({
+      pen: "--pen-a",
+      width: 1,
+      pts: [
+        { x: inset, y: inset }, { x: w - inset, y: inset },
+        { x: w - inset, y: h - inset }, { x: inset, y: h - inset },
+        { x: inset, y: inset }
+      ]
+    });
+
+    function curve(penName, width, fn, steps) {
+      const pts = [];
+      for (let i = 0; i <= steps; i++) pts.push(fn(i / steps * TAU));
+      paths.push({ pen: penName, width: width, pts: pts });
+    }
+
+    curve("--pen-b", 1.5, function (t) {
+      const r = R * Math.cos(3 * t);
+      return { x: cx + r * Math.cos(t), y: cy + r * Math.sin(t) };
+    }, 620);
+
+    curve("--pen-c", 1.2, function (t) {
+      const r = R * 0.62 * Math.cos(5 * t);
+      return { x: cx + r * Math.sin(t), y: cy + r * Math.cos(t) };
+    }, 760);
+
+    const Rb = R * 0.72, rb = Rb / 4, d = rb * 1.9;
+    curve("--pen-d", 1.2, function (t) {
+      const k = t * 5;
+      return {
+        x: cx + (Rb - rb) * Math.cos(k) + d * Math.cos((Rb - rb) / rb * k),
+        y: cy + (Rb - rb) * Math.sin(k) - d * Math.sin((Rb - rb) / rb * k)
+      };
+    }, 900);
+
+    return paths;
+  }
+
+  function drawPlotter(progress, state) {
+    const ctx = state.ctx;
+    ctx.clearRect(0, 0, state.w, state.h);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    let budget = Math.floor(progress * state.total);
+    let head = null;
+
+    for (let p = 0; p < state.paths.length && budget > 0; p++) {
+      const path = state.paths[p];
+      const n = Math.min(budget, path.pts.length);
+      budget -= n;
+      if (n < 2) continue;
+
+      ctx.strokeStyle = pen(path.pen);
+      ctx.lineWidth = path.width;
+      ctx.beginPath();
+      ctx.moveTo(path.pts[0].x, path.pts[0].y);
+      for (let i = 1; i < n; i++) ctx.lineTo(path.pts[i].x, path.pts[i].y);
+      ctx.stroke();
+      if (n < path.pts.length) head = path.pts[n - 1];
+    }
+
+    if (head) {
+      ctx.strokeStyle = pen("--ink");
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(head.x, head.y, 4.5, 0, TAU);
+      ctx.moveTo(head.x - 9, head.y);
+      ctx.lineTo(head.x - 6, head.y);
+      ctx.moveTo(head.x + 6, head.y);
+      ctx.lineTo(head.x + 9, head.y);
+      ctx.moveTo(head.x, head.y - 9);
+      ctx.lineTo(head.x, head.y - 6);
+      ctx.moveTo(head.x, head.y + 6);
+      ctx.lineTo(head.x, head.y + 9);
+      ctx.stroke();
+    }
+  }
+
+  function runPlotter() {
+    if (plotAnim) cancelAnimationFrame(plotAnim);
+    const aspect = plotter.clientWidth < 560 ? 1.15 : 2.1;
+    const base = fit(plotter, aspect);
+    const paths = plotterPaths(base.w, base.h);
+    let total = 0;
+    paths.forEach(function (p) { total += p.pts.length; });
+    const state = { ctx: base.ctx, w: base.w, h: base.h, paths: paths, total: total };
+
+    if (reduced) { drawPlotter(1, state); return; }
+
+    let drawn = 0;
+    const perFrame = 26;
+    (function step() {
+      drawn += perFrame;
+      const progress = Math.min(1, drawn / total);
+      drawPlotter(progress, state);
+      if (progress < 1) plotAnim = requestAnimationFrame(step);
+      else plotAnim = null;
+    })();
+  }
+
+  document.getElementById("replot").addEventListener("click", runPlotter);
+  register(runPlotter);
+
+  /* ---- 2. recursive tree ---------------------------------------------- */
+
+  const treeCanvas = document.getElementById("tree");
+  const treeCount = document.getElementById("tree-count");
+  let treeSeed = 0.5;
+
+  function drawTree() {
+    const s = fit(treeCanvas, 1.35);
+    const ctx = s.ctx;
+    ctx.lineCap = "round";
+    let branches = 0;
+    let rnd = treeSeed;
+
+    function noise() {
+      rnd = (rnd * 9301 + 49297) % 233280 / 233280;
+      return rnd - 0.5;
+    }
+
+    function branch(x, y, len, ang, width, depth) {
+      if (len < 4 || depth > 11) return;
+      branches++;
+      const nx = x + Math.cos(ang) * len;
+      const ny = y + Math.sin(ang) * len;
+      ctx.strokeStyle = depth > 7 ? pen("--pen-d") : pen("--ink");
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(nx, ny);
+      ctx.stroke();
+      branch(nx, ny, len * 0.76, ang - 0.42 + noise() * 0.34, width * 0.7, depth + 1);
+      branch(nx, ny, len * 0.76, ang + 0.38 + noise() * 0.34, width * 0.7, depth + 1);
+    }
+
+    branch(s.w / 2, s.h - 12, s.h * 0.23, -Math.PI / 2, 5.5, 0);
+    treeCount.textContent = "가지 " + branches.toLocaleString() + "개 · 깊이 11단계";
+  }
+
+  document.getElementById("regrow").addEventListener("click", function () {
+    treeSeed = Math.random();
+    drawTree();
+  });
+  register(drawTree);
+
+  /* ---- 3. lissajous ---------------------------------------------------- */
+
+  const liCanvas = document.getElementById("lissajous");
+  const liA = document.getElementById("li-a");
+  const liB = document.getElementById("li-b");
+  const liAv = document.getElementById("li-a-v");
+  const liBv = document.getElementById("li-b-v");
+  let delta = 0;
+  let liState = null;
+
+  function drawLissajous() {
+    if (!liState) liState = fit(liCanvas, 1.5);
+    const ctx = liState.ctx;
+    const w = liState.w, h = liState.h;
+    const a = Number(liA.value), b = Number(liB.value);
+    const R = Math.min(w, h) * 0.42;
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = pen("--pen-b");
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    for (let t = 0; t <= TAU; t += 0.002) {
+      const x = w / 2 + R * Math.sin(a * t + delta);
+      const y = h / 2 + R * Math.sin(b * t);
+      if (t === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    liAv.textContent = a;
+    liBv.textContent = b;
+  }
+
+  function resizeLissajous() { liState = fit(liCanvas, 1.5); drawLissajous(); }
+
+  liA.addEventListener("input", drawLissajous);
+  liB.addEventListener("input", drawLissajous);
+  register(resizeLissajous);
+
+  if (!reduced) {
+    (function spin() {
+      delta += 0.006;
+      drawLissajous();
+      requestAnimationFrame(spin);
+    })();
+  }
+
+  /* ---- 4. per-pixel field ---------------------------------------------- */
+
+  const fieldCanvas = document.getElementById("field");
+
+  function hexToRgb(hex) {
+    const v = hex.replace("#", "");
+    const n = v.length === 3
+      ? v.split("").map(function (c) { return c + c; }).join("")
+      : v;
+    return [
+      parseInt(n.slice(0, 2), 16),
+      parseInt(n.slice(2, 4), 16),
+      parseInt(n.slice(4, 6), 16)
+    ];
+  }
+
+  function drawField() {
+    const s = fit(fieldCanvas, 1.5);
+    const pw = 220;
+    const ph = Math.round(pw / 1.5);
+    const off = document.createElement("canvas");
+    off.width = pw;
+    off.height = ph;
+    const octx = off.getContext("2d");
+    const img = octx.createImageData(pw, ph);
+    const c1 = hexToRgb(pen("--pen-a"));
+    const c2 = hexToRgb(pen("--pen-c"));
+    const cx = pw / 2, cy = ph / 2;
+
+    for (let y = 0; y < ph; y++) {
+      for (let x = 0; x < pw; x++) {
+        const dx = x - cx, dy = y - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const v = Math.sin(x * 0.045)
+                + Math.sin(y * 0.055)
+                + Math.sin((x + y) * 0.03)
+                + Math.sin(dist * 0.07);
+        const k = Math.min(1, Math.max(0, v / 8 + 0.5));
+        const i = (y * pw + x) * 4;
+        img.data[i] = c1[0] + (c2[0] - c1[0]) * k;
+        img.data[i + 1] = c1[1] + (c2[1] - c1[1]) * k;
+        img.data[i + 2] = c1[2] + (c2[2] - c1[2]) * k;
+        img.data[i + 3] = 255;
+      }
+    }
+
+    octx.putImageData(img, 0, 0);
+    s.ctx.imageSmoothingEnabled = true;
+    s.ctx.drawImage(off, 0, 0, s.w, s.h);
+  }
+
+  register(drawField);
+
+  /* ---- theme + resize -------------------------------------------------- */
+
+  const dark = window.matchMedia("(prefers-color-scheme: dark)");
+  if (dark.addEventListener) dark.addEventListener("change", redrawAll);
+
+  let resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(redrawAll, 180);
+  });
+})();
+</script>
